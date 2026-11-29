@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111210" />
+  <title>a little playdate?</title>
+  <style>
+    :root {
+      --bg: #111210;
+      --panel: #191b18;
+      --panel-hover: #20231f;
+      --text: #f1f0e9;
+      --muted: #a3a69d;
+      --line: #343831;
+      --accent: #d4e0bd;
+      --accent-ink: #1b2117;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(ellipse at 50% 0%, #252a22 0%, var(--bg) 52%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex; justify-content: center; padding: 32px 18px 48px;
+    }
+    main { width: 100%; max-width: 680px; margin: auto; }
+    .topline { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+    .hero { padding: 76px 0 42px; }
+    .eyebrow { color:var(--accent); font-size:11px; letter-spacing:.2em; text-transform:uppercase; margin-bottom:20px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-weight:400; font-size:clamp(48px, 11vw, 78px); line-height:.98; letter-spacing:-.055em; margin:0 0 22px; }
+    .intro { max-width:420px; color:var(--muted); font-size:15px; line-height:1.8; }
+    .section-label { font-size:11px; text-transform:uppercase; letter-spacing:.18em; color:var(--muted); margin:0 0 14px; }
+    .choices { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .choice {
+      text-align:left; color:var(--text); background:var(--panel); border:1px solid var(--line);
+      border-radius:14px; padding:22px 20px; min-height:164px; cursor:pointer; transition:.2s ease;
+    }
+    .choice:hover { background:var(--panel-hover); transform:translateY(-2px); }
+    .choice[aria-pressed="true"] { border-color:var(--accent); background:#22281e; box-shadow:inset 0 0 0 1px var(--accent); }
+    .number { color:var(--accent); font-size:11px; letter-spacing:.12em; }
+    .choice h2 { font-family:Georgia,serif; font-weight:400; font-size:25px; margin:26px 0 7px; }
+    .choice p { color:var(--muted); font-size:12px; margin:0; }
+    .date-section { margin-top:36px; }
+    input[type="date"] {
+      width:100%; color:var(--text); background:var(--panel); border:1px solid var(--line);
+      border-radius:12px; padding:16px; font:inherit; color-scheme:dark; outline:none;
+    }
+    input[type="date"]:focus { border-color:var(--accent); }
+    .hint { color:var(--muted); font-size:12px; margin:10px 0 0; }
+    .submit {
+      width:100%; margin-top:26px; padding:17px 20px; border:0; border-radius:999px;
+      background:var(--accent); color:var(--accent-ink); font-size:13px; font-weight:650;
+      letter-spacing:.02em; cursor:pointer; transition:.2s ease;
+    }
+    .submit:hover { filter:brightness(1.06); transform:translateY(-1px); }
+    .result { display:none; margin-top:18px; border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--panel); }
+    .result.show { display:block; }
+    .result p { color:var(--muted); font-size:13px; line-height:1.7; margin:0 0 14px; }
+    .copy { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:10px 15px; cursor:pointer; font-size:12px; }
+    footer { margin-top:64px; padding-top:18px; border-top:1px solid var(--line); display:flex; justify-content:space-between; color:#777c72; font-size:11px; letter-spacing:.08em; }
+    @media (max-width:520px) {
+      .hero { padding-top:62px; }
+      .choices { grid-template-columns:1fr; }
+      .choice { min-height:135px; }
+      .choice h2 { margin-top:18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topline"><span>an invitation</span><span>001 / just because</span></div>
+
+    <section class="hero">
+      <div class="eyebrow">a small plan, maybe?</div>
+      <h1>a little<br>playdate?</h1>
+      <p class="intro">hey, i have a little idea for us.<br>
+        nothing fancy, just a little playdate to make the day a bit more interesting.
+      </p>
+    </section>
+
+    <section>
+      <p class="section-label">01 — pick a place</p>
+      <div class="choices">
+        <button class="choice" type="button" data-place="Playclay at Naruna" aria-pressed="false">
+          <span class="number">OPTION 01</span>
+          <h2>Playclay</h2>
+          <p>at Naruna · get a little creative</p>
+        </button>
+        <button class="choice" type="button" data-place="Milkyverse Salatiga" aria-pressed="false">
+          <span class="number">OPTION 02</span>
+          <h2>Milkyverse</h2>
+          <p>Salatiga · something different</p>
+        </button>
+      </div>
+    </section>
+
+    <section class="date-section">
+      <p class="section-label">02 — you pick the date</p>
+      <input id="date" type="date" aria-label="Choose a date" />
+      <p class="hint">you pick the date, i'll adjust. no rush yaa.</p>
+      <button class="submit" id="submit" type="button">sounds like a plan ↗</button>
+      <div class="result" id="result" aria-live="polite">
+        <p id="summary"></p>
+        <button class="copy" id="copy" type="button">copy the plan</button>
+      </div>
+    </section>
+
+    <footer><span>no pressure, just good company.</span><span>— aditya</span></footer>
+  </main>
+  <script>
+    const choices = [...document.querySelectorAll('.choice')];
+    const dateInput = document.getElementById('date');
+    const result = document.getElementById('result');
+    const summary = document.getElementById('summary');
+    let selectedPlace = '';
+
+    choices.forEach(button => {
+      button.addEventListener('click', () => {
+        selectedPlace = button.dataset.place;
+        choices.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        result.classList.remove('show');
+      });
+    });
+
+    function getPlan() {
+      if (!selectedPlace) {
+        alert('choose a place first yaa :)');
+        return '';
+      }
+      if (!dateInput.value) {
+        alert('and let me know which date works for you.');
+        return '';
+      }
+      const date = new Date(dateInput.value + 'T12:00:00');
+      const formatted = new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      }).format(date);
+      return `playdate plan ✳\nplace: ${selectedPlace}\ndate: ${formatted}\n\nsounds good? let me know yaa :)`;
+    }
+
+    document.getElementById('submit').addEventListener('click', () => {
+      const plan = getPlan();
+      if (!plan) return;
+      summary.textContent = plan;
+      result.classList.add('show');
+    });
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      const plan = getPlan();
+      if (!plan) return;
+      try {
+        await navigator.clipboard.writeText(plan);
+        document.getElementById('copy').textContent = 'copied ✓';
+      } catch {
+        summary.textContent = plan + '\n\n(select and copy this text)';
+      }
+    });
+  </script>
+</body>
+</html>
